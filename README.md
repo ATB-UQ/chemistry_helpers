@@ -1,11 +1,9 @@
 # chemistry_helpers
 
-Small, dependency-free chemistry primitives: PDB-line parsing/formatting, bytes/str casting, and
-a hardened OpenBabel subprocess wrapper. Author: Bertrand Caron. Library, **live-support**:
-imported by `atb_helpers` (which wraps it with platform config) and by `atb_outputs`,
-`gamess_interface`, `pyscf_interface`, `xTB_interface`, `fragment_merger`,
-`fragment_capping`, `cyana_lib_join`, `dihedral_scan_service`, `atb_graph_helpers` and
-`website`.
+Small chemistry and process primitives with no configuration or database (numpy is the one
+dependency): PDB parsing/formatting, a hardened OpenBabel wrapper and the shared implementations
+listed below. Author: Bertrand Caron. Library, **live-support**, imported
+by some twenty siblings (`atb_helpers` wraps it with platform config).
 
 ## Modules (`src/chemistry_helpers/`)
 * `pdb.py`: PDB format v3.3 handling. `PDB_Atom`, `pdb_atoms_in`, `str_for_pdb_atom`,
@@ -17,6 +15,11 @@ imported by `atb_helpers` (which wraps it with platform config) and by `atb_outp
   inputs under `$WORKDIR/chemistry_helpers/babel_failures` (override `ATB_CHEMISTRY_HELPERS_BABEL_FAILURE_DIR`; capped at 400 files / 50 MB, oldest deleted; full md5 names). Any exception (incl. BaseException) kills the babel process group. Defaults to `/usr/local/bin/babel`; `atb_helpers.babel` passes the
   configured path and timeout instead.
 * `io.py`: `decode_if_necessary`, `encode_if_necessary`, `can_encode_and_decode`.
+* `pdb.py` also has `read_pdb_arrays` (names, elements, coordinates).
+* `geometry.py`: Kabsch superposition. `gromos_blocks.py`: GROMOS block-text splitter.
+  `process.py`: run a child with a timeout, killing its process group. `slurm.py`: `squeue`/`sbatch`
+  output parsers. `bond_order_model.py`: the Lewis-structure constraint model shared by
+  `atb_helpers.bond_orders` and `fragment_capping`. Each module's docstring states its contract.
 
 ```python
 from chemistry_helpers.babel import babel_output
@@ -28,7 +31,7 @@ None of its own: `babel_executable`, `babel_libdir` and `timeout` are arguments.
 OpenBabel `babel` executable (platform: `/usr/local/bin/babel`).
 
 ## Packaging and tests
-setuptools `pyproject.toml` + `setup.cfg` (`src` layout), no dependencies. Tests: `pytest` from the repo root (fake babel scripts; failure dumps go to a
+setuptools `pyproject.toml` + `setup.cfg` (`src` layout); depends on `numpy` only. Tests: `pytest` from the repo root (fake babel scripts; failure dumps go to a
 temp dir, never `logs/`). The
 `Makefile` is a py3.5-era pylint/mypy relic.
 
