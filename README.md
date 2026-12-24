@@ -16,7 +16,7 @@ by some twenty siblings (`atb_helpers` wraps it with platform config).
   configured path and timeout instead.
 * `io.py`: `decode_if_necessary`, `encode_if_necessary`, `can_encode_and_decode`.
 * `pdb.py` also has `read_pdb_arrays` (names, elements, coordinates).
-* `geometry.py`: Kabsch superposition. `gromos_blocks.py`: GROMOS block-text splitter.
+* `geometry.py`: Kabsch superposition; `dihedral` (degrees, IUPAC sign, the reference every copy is tested against). `gromos_blocks.py`: GROMOS block-text splitter.
   `process.py`: run a child with a timeout, killing its process group. `slurm.py`: `squeue`/`sbatch`
   output parsers. `bond_order_model.py`: the Lewis-structure constraint model shared by
   `atb_helpers.bond_orders` and `fragment_capping`. Each module's docstring states its contract.

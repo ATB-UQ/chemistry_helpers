@@ -13,6 +13,11 @@ A row-vector caller (``p_centred @ M``) uses ``M = R.T``.
 Degenerate input: collinear points leave the rotation about the line free, planar points
 are fine, three points are fine; the RMSD is still the optimum, the rotation is then one of
 the optimal ones. Empty input gives the identity and zero centroids / RMSD 0.0.
+
+``dihedral(p0, p1, p2, p3)`` is the signed torsion angle in degrees, IUPAC sign (as RDKit,
+GROMACS and the platform's scan grid count it), in (-180, 180]. Several packages keep their
+own copy (core, the scan and gap services, xTB_interface, pyscf_interface, atb_parameters,
+atb_convert); ``tests/test_geometry.py`` holds every installed copy to this one on the sign.
 """
 import numpy as np
 
@@ -53,3 +58,24 @@ def kabsch_rmsd(p, q):
     rotation, pc, qc = superpose(p, q)
     diff = (p - pc) @ rotation.T - (q - qc)
     return float(np.sqrt((diff * diff).sum() / len(p)))
+
+
+def dihedral(p0, p1, p2, p3):
+    """Signed dihedral p0-p1-p2-p3 in degrees, in (-180, 180], IUPAC sign: positive when,
+    looking from p1 along p1->p2, the p0 bond turns clockwise onto the p2-p3 bond.
+    Raises ``ValueError`` when p1 and p2 coincide. Units of the points do not matter.
+
+    The sign has been wrong once in a copy (dihedral_gap_service ``molgraph.dihedral_angle``
+    returned its negation until 2026-09-05 and read the wrong point of a scan profile)."""
+    p0, p1, p2, p3 = (np.asarray(p, dtype=float) for p in (p0, p1, p2, p3))
+    b0 = p0 - p1
+    b1 = p2 - p1
+    b2 = p3 - p2
+    length = np.linalg.norm(b1)
+    if length == 0.0:
+        raise ValueError("dihedral is undefined: the two central points coincide")
+    b1 = b1 / length
+    v = b0 - np.dot(b0, b1) * b1
+    w = b2 - np.dot(b2, b1) * b1
+    angle = float(np.degrees(np.arctan2(float(np.dot(np.cross(b1, v), w)), float(np.dot(v, w)))))
+    return 180.0 if angle == -180.0 else angle
