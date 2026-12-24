@@ -18,7 +18,7 @@ by some twenty siblings (`atb_helpers` wraps it with platform config).
 * `pdb.py` also has `read_pdb_arrays` (names, elements, coordinates).
 * `geometry.py`: Kabsch superposition; `dihedral` (degrees, IUPAC sign, the reference every copy is tested against). `gromos_blocks.py`: GROMOS block-text splitter.
   `process.py`: run a child with a timeout, killing its process group. `slurm.py`: `squeue`/`sbatch`
-  output parsers. `bond_order_model.py`: the Lewis-structure constraint model shared by
+  output parsers; `pbs.py`: the PBS `qstat` parser. `bond_order_model.py`: the Lewis-structure constraint model shared by
   `atb_helpers.bond_orders` and `fragment_capping`. Each module's docstring states its contract.
 
 ```python
